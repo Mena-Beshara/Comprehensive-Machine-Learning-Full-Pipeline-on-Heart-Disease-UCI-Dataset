@@ -15,22 +15,22 @@ This project analyzes and predicts heart disease risk using machine learning tec
 
 ## Technologies Used
 
-- Python 3.x
-- Pandas — data manipulation and analysis
-- NumPy — numerical computing
-- Scikit-learn — machine learning algorithms, preprocessing, and evaluation
-- SciPy — hierarchical clustering
-- Matplotlib — data visualization
-- Seaborn — statistical data visualization
-- ucimlrepo — UCI ML Repository dataset access
-- Joblib — model serialization
+- Python 3.11
+- Pandas: data manipulation and analysis
+- NumPy: numerical computing
+- Scikit-learn: machine learning algorithms, preprocessing, and evaluation
+- SciPy: hierarchical clustering
+- Matplotlib: data visualization
+- Seaborn: statistical data visualization
+- ucimlrepo: UCI ML Repository dataset access
+- Joblib: model serialization
 
 ## Dataset Information
 
 - **Source**: UCI Machine Learning Repository (Heart Disease Dataset, ID: 45)
 - **Raw dataset**: 303 rows, 14 columns
 - **Cleaned dataset**: 297 rows, 25 feature columns (after dropping nulls and one-hot encoding)
-- **Target**: Binary classification — 0 = no significant narrowing (< 50%), 1 = significant narrowing (> 50%)
+- **Target**: Binary classification: 0 = no significant narrowing (< 50%), 1 = significant narrowing (> 50%)
 
 ### Dataset Attributes
 
@@ -47,7 +47,7 @@ This project analyzes and predicts heart disease risk using machine learning tec
 | 9 | exang | Exercise-induced angina | 1 = yes; 0 = no |
 | 10 | oldpeak | ST depression induced by exercise relative to rest | Float |
 | 11 | slope | Slope of peak exercise ST segment | 1 = upsloping; 2 = flat; 3 = downsloping |
-| 12 | ca | Number of major vessels colored by fluoroscopy | 0–3 |
+| 12 | ca | Number of major vessels colored by fluoroscopy | 0 to 3 |
 | 13 | thal | Thalassemia | 3 = normal; 6 = fixed defect; 7 = reversible defect |
 | 14 | target | Heart disease diagnosis (target variable) | 0 = absent; 1 = present |
 
@@ -71,7 +71,7 @@ Heart_Disease_Project/
 |   `-- 06_hyperparameter_tuning.ipynb
 |
 |-- models/
-|   `-- final_model.pkl            # Best performing model (SVM, saved with joblib)
+|   `-- final_model.pkl            # Best model: scaler plus SVM in one Pipeline (joblib)
 |
 |-- results/
 |   `-- evaluation_metrics.txt     # Model performance metrics
@@ -83,40 +83,30 @@ Heart_Disease_Project/
 ## Installation
 
 ```bash
-git clone [repository-url]
-cd Heart_Disease_Project
+git clone https://github.com/Mena-Beshara/Comprehensive-Machine-Learning-Full-Pipeline-on-Heart-Disease-UCI-Dataset.git
+cd Comprehensive-Machine-Learning-Full-Pipeline-on-Heart-Disease-UCI-Dataset
 pip install -r requirements.txt
 ```
 
 ### Requirements
 
-```
-pandas>=1.3.0
-numpy>=1.21.0
-scikit-learn>=1.0.0
-scipy>=1.7.0
-matplotlib>=3.4.0
-seaborn>=0.11.0
-ucimlrepo>=0.0.3
-joblib>=1.1.0
-jupyter>=1.0.0
-```
+`requirements.txt` pins the versions the notebooks were last run with (Python 3.11, scikit-learn 1.8.0). The saved model needs the same scikit-learn version to load.
 
 ## Workflow
 
 ### 1. Data Preprocessing (`01_data_preprocessing.ipynb`)
 
-The dataset is fetched directly from the UCI ML Repository using the `ucimlrepo` library (dataset ID 45) and saved locally as `heart_disease.csv`. The preprocessing steps are as follows:
+The dataset is fetched directly from the UCI ML Repository using the `ucimlrepo` library (dataset ID 45) and saved locally as `heart_disease.csv`; later runs read that file instead of downloading it again. The preprocessing steps are as follows:
 
 **Missing value handling:** Six rows containing null values were identified and removed, reducing the dataset from 303 to 297 samples.
 
-**One-hot encoding:** Seven categorical columns were encoded into binary dummy variables — `sex`, `cp`, `restecg`, `slope`, `fbs`, `exang`, and `thal` — expanding the feature space from 13 to 25 columns.
+**One-hot encoding:** Seven categorical columns were encoded into binary dummy variables: `sex`, `cp`, `restecg`, `slope`, `fbs`, `exang`, and `thal`. That expands the feature space from 13 to 25 columns.
 
-**Exploratory Data Analysis:** An age distribution histogram, a sex distribution pie chart, per-feature histograms with KDE curves, and a correlation heatmap were produced to understand data distributions and inter-feature relationships.
+**Exploratory Data Analysis:** An age distribution histogram, a sex distribution pie chart (labels taken from the data's own codes, 1 = male and 0 = female), per-feature histograms with KDE curves, and a correlation heatmap were produced to understand data distributions and inter-feature relationships.
 
 ![Correlation Matrix](images/chart2_correlation.png)
 
-**Output files:** Three CSV files are saved for downstream use — `cleaned_df.csv` (full encoded DataFrame), `cleaned_X.csv` (feature matrix only), and `clean_y.csv` (target vector).
+**Output files:** Three CSV files are saved for downstream use: `cleaned_df.csv` (full encoded DataFrame), `cleaned_X.csv` (feature matrix only), and `clean_y.csv` (target vector).
 
 ![Exploratory Data Analysis](images/chart1_eda.png)
 
@@ -132,7 +122,7 @@ Three complementary feature selection approaches are applied to the cleaned data
 
 **Random Forest importance:** A RandomForestClassifier is trained and feature importances are extracted and ranked. The top five features are `ca` (0.143), `thalach` (0.104), `age` (0.090), `oldpeak` (0.086), and `chol` (0.078).
 
-**Gradient Boosting importance:** A GradientBoostingClassifier is trained in the same way, producing the same top five features with identical ranking, confirming the robustness of these importance scores across ensemble methods.
+**Gradient Boosting importance:** A GradientBoostingClassifier is trained in the same way, producing the same top five features with identical ranking, so the ranking holds across both ensemble methods.
 
 **Chi-Square selection:** `SelectKBest` with `chi2` is applied to the full (unscaled) feature set. The top five features by chi-square score are `thalach` (187.05), `ca` (82.73), `oldpeak` (68.57), `thal_7.0` (42.75), and `cp_4` (39.85). Results are consistent with ensemble-based rankings, with `thalach` and `ca` appearing prominently across all three methods.
 
@@ -140,7 +130,7 @@ Three complementary feature selection approaches are applied to the cleaned data
 
 ### 4. Supervised Learning (`04_supervised_learning.ipynb`)
 
-All models are trained on the same 80/20 split with StandardScaler normalization applied to both train and test sets. A scikit-learn `Pipeline` is also used to train all four models in parallel for comparison. The best model (SVM) is saved to `models/final_model.pkl` using joblib.
+All models are trained on the same 80/20 split with StandardScaler normalization applied to both train and test sets. A scikit-learn `Pipeline` is also used to train all four models in parallel for comparison. The best model (SVM) is saved to `models/final_model.pkl` with joblib, together with its scaler in one scikit-learn `Pipeline`, so new data is scaled the same way before it reaches the model.
 
 | Model | Accuracy | Notes |
 |-------|----------|-------|
@@ -163,9 +153,11 @@ In addition to accuracy, confusion matrix heatmaps and full classification repor
 
 ### 6. Hyperparameter Tuning (`06_hyperparameter_tuning.ipynb`)
 
-GridSearchCV with 5-fold cross-validation is used to tune the Logistic Regression model. The parameter grid covers regularization strengths `C` in `[0.01, 0.1, 1, 10]` and solvers `liblinear` and `lbfgs`.
+GridSearchCV with 5-fold cross-validation is used to tune the Logistic Regression model. The parameter grid covers regularization strengths `C` in `[0.01, 0.1, 1, 10]` and solvers `liblinear` and `lbfgs`. The scaler sits inside a `Pipeline` with the model, so each fold is scaled using only its own training part.
 
-The best parameters found are `C=1` with `solver='liblinear'`, producing a test accuracy of 0.8833 — identical to the baseline, confirming the default parameters were already near-optimal for this dataset.
+The best parameters found are `C=0.1` with `solver='liblinear'`, giving a test accuracy of 0.9000, up from 0.8833 with the default parameters. On 60 test patients that is one more correct prediction, so the tuned model ties the SVM rather than beating it.
+
+*Corrected December 2026:* an earlier version scaled the whole training set before tuning, so each fold's scaling had seen the data it was scored on. That run reported `C=1` and 0.8833. The saved model also lacked its scaler, so new data would have reached the SVM unscaled.
 
 ## Results Summary
 
@@ -175,8 +167,9 @@ The best parameters found are `C=1` with `solver='liblinear'`, producing a test 
 | Decision Tree | 0.8167 | 0.85 | 0.78 |
 | Random Forest | 0.8700 | 0.89 | 0.83 |
 | SVM (best model) | 0.9000 | 0.92 | 0.87 |
+| Logistic Regression, tuned (NB06) | 0.9000 | 0.92 | 0.88 |
 
-The SVM with RBF kernel achieves the highest accuracy (90%) and is saved as the final model. The most predictive features across all selection methods are `thalach` (maximum heart rate), `ca` (number of major vessels), and `oldpeak` (ST depression).
+The SVM with RBF kernel and the tuned Logistic Regression both reach the highest accuracy, 90% (54 of 60 test patients). The SVM is saved as the final model. The most predictive features across all selection methods are `thalach` (maximum heart rate), `ca` (number of major vessels), and `oldpeak` (ST depression).
 
 ## Usage
 
