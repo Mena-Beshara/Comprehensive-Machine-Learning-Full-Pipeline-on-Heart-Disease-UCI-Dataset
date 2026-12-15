@@ -1,14 +1,17 @@
 Logistic Regression Model Results:
 Accuracy: 0.8833
 
-Classification Report: 
+Classification Report:
               precision    recall  f1-score   support
 
            0       0.91      0.89      0.90        36
            1       0.84      0.88      0.86        24
 
+    accuracy                           0.88        60
+   macro avg       0.88      0.88      0.88        60
+weighted avg       0.88      0.88      0.88        60
 
-Decison Tree Model Results:
+Decision Tree Model Results:
 Accuracy: 0.8167
 
 Classification Report:
@@ -17,20 +20,44 @@ Classification Report:
            0       0.86      0.83      0.85        36
            1       0.76      0.79      0.78        24
 
-Accuracy: 0.87
+    accuracy                           0.82        60
+   macro avg       0.81      0.81      0.81        60
+weighted avg       0.82      0.82      0.82        60
+
+Random Forest Results:
+Accuracy: 0.8667
 
 Classification Report:
               precision    recall  f1-score   support
 
-           0       0.91      0.86      0.89        36
-           1       0.81      0.88      0.84        24
+           0       0.89      0.89      0.89        36
+           1       0.83      0.83      0.83        24
 
+    accuracy                           0.87        60
+   macro avg       0.86      0.86      0.86        60
+weighted avg       0.87      0.87      0.87        60
 
 SVM Model Results:
 Accuracy: 0.900
 
-Classification Report: 
+Classification Report:
               precision    recall  f1-score   support
 
            0       0.89      0.94      0.92        36
            1       0.91      0.83      0.87        24
+
+    accuracy                           0.90        60
+   macro avg       0.90      0.89      0.89        60
+weighted avg       0.90      0.90      0.90        60
+
+Tuned logistic regression
+Logistic Regression Best Params: {'lr__C': 0.1, 'lr__solver': 'liblinear'}
+Accuracy: 0.9
+              precision    recall  f1-score   support
+
+           0       0.92      0.92      0.92        36
+           1       0.88      0.88      0.88        24
+
+    accuracy                           0.90        60
+   macro avg       0.90      0.90      0.90        60
+weighted avg       0.90      0.90      0.90        60
