@@ -71,7 +71,7 @@ Heart_Disease_Project/
 |   `-- 06_hyperparameter_tuning.ipynb
 |
 |-- models/
-|   `-- final_model.pkl            # Best model: scaler plus SVM in one Pipeline (joblib)
+|   `-- final_model.pkl            # Saved model: scaler plus SVM in one Pipeline (joblib)
 |
 |-- results/
 |   `-- evaluation_metrics.txt     # Model performance metrics
@@ -110,6 +110,8 @@ The dataset is fetched directly from the UCI ML Repository using the `ucimlrepo`
 
 ![Exploratory Data Analysis](images/chart1_eda.png)
 
+[See the age distribution and corrected pie chart in NB01](notebooks/01_data_preprocessing.ipynb).
+
 ### 2. PCA Analysis (`02_pca_analysis.ipynb`)
 
 PCA is applied after StandardScaler normalization. The number of components is chosen to retain 95% of total variance (`n_components=0.95`). Two visualizations are produced: a 2D scatter plot of the first two principal components colored by target label, and a cumulative explained variance curve showing the trade-off between the number of components and variance retained.
@@ -118,30 +120,28 @@ PCA is applied after StandardScaler normalization. The number of components is c
 
 ### 3. Feature Selection (`03_feature_selection.ipynb`)
 
-Three complementary feature selection approaches are applied to the cleaned data after an 80/20 train-test split and standard scaling.
+All three rankings use the same 237 training rows. The two tree models use scaled inputs and a fixed random seed of 42. The chi-square calculation uses the original nonnegative features. These exploratory rankings do not select the inputs for the classifiers.
 
-**Random Forest importance:** A RandomForestClassifier is trained and feature importances are extracted and ranked. The top five features are `ca` (0.143), `thalach` (0.104), `age` (0.090), `oldpeak` (0.086), and `chol` (0.078).
+| Method | Top five features in order |
+| --- | --- |
+| Random forest | oldpeak (0.112), thalach (0.105), ca (0.104), age (0.087), chol (0.082) |
+| Gradient boosting | ca (0.260), age (0.112), cp_4 (0.105), oldpeak (0.098), thalach (0.084) |
+| Chi-square | thalach (137.42), ca (68.88), oldpeak (50.39), chol (34.90), thal_7.0 (30.96) |
 
-**Gradient Boosting importance:** A GradientBoostingClassifier is trained in the same way, producing the same top five features with identical ranking, so the ranking holds across both ensemble methods.
-
-**Chi-Square selection:** `SelectKBest` with `chi2` is applied to the full (unscaled) feature set. The top five features by chi-square score are `thalach` (187.05), `ca` (82.73), `oldpeak` (68.57), `thal_7.0` (42.75), and `cp_4` (39.85). Results are consistent with ensemble-based rankings, with `thalach` and `ca` appearing prominently across all three methods.
-
-![Feature Selection](images/chart3_feature_selection.png)
+[See the rankings and plots in NB03](notebooks/03_feature_selection.ipynb). In the earlier run the gradient boosting printout repeated the random forest values and the chi-square scores included the test rows.
 
 ### 4. Supervised Learning (`04_supervised_learning.ipynb`)
 
-All models are trained on the same 80/20 split with StandardScaler normalization applied to both train and test sets. A scikit-learn `Pipeline` is also used to train all four models in parallel for comparison. The best model (SVM) is saved to `models/final_model.pkl` with joblib, together with its scaler in one scikit-learn `Pipeline`, so new data is scaled the same way before it reaches the model.
+All models are trained on the same 80/20 split with StandardScaler normalization applied to both train and test sets. A scikit-learn `Pipeline` is also used to train all four models in sequence for comparison. The highest-scoring untuned model (SVM) is saved to `models/final_model.pkl` with joblib, together with its scaler in one scikit-learn `Pipeline`, so new data is scaled the same way before it reaches the model.
 
 | Model | Accuracy | Notes |
 |-------|----------|-------|
 | Logistic Regression | 0.8833 | Linear classifier with probabilistic output |
 | Decision Tree | 0.8167 | `max_depth=5` to control overfitting |
-| Random Forest | 0.8700 | Ensemble of decision trees, default parameters |
+| Random Forest | 0.8667 | Ensemble of decision trees, `random_state=42` |
 | SVM | 0.9000 | RBF kernel, `random_state=42` |
 
-In addition to accuracy, confusion matrix heatmaps and full classification reports (precision, recall, F1-score) are produced for each model. A decision tree visualization and Random Forest / Gradient Boosting feature importance bar charts are also generated with annotated importance values.
-
-![Model Performance](images/chart5_model_performance.png)
+[NB04](notebooks/04_supervised_learning.ipynb) shows the classification reports, the logistic regression confusion matrix and the decision tree. The [results file](results/evaluation_metrics.txt) includes the tuned logistic regression from NB06 as well.
 
 ### 5. Unsupervised Learning (`05_unsupervised_learning.ipynb`)
 
@@ -165,11 +165,11 @@ The best parameters found are `C=0.1` with `solver='liblinear'`, giving a test a
 |-------|----------|------------|------------|
 | Logistic Regression | 0.8833 | 0.90 | 0.86 |
 | Decision Tree | 0.8167 | 0.85 | 0.78 |
-| Random Forest | 0.8700 | 0.89 | 0.83 |
-| SVM (best model) | 0.9000 | 0.92 | 0.87 |
+| Random Forest | 0.8667 | 0.89 | 0.83 |
+| SVM (saved model) | 0.9000 | 0.92 | 0.87 |
 | Logistic Regression, tuned (NB06) | 0.9000 | 0.92 | 0.88 |
 
-The SVM with RBF kernel and the tuned Logistic Regression both reach the highest accuracy, 90% (54 of 60 test patients). The SVM is saved as the final model. The most predictive features across all selection methods are `thalach` (maximum heart rate), `ca` (number of major vessels), and `oldpeak` (ST depression).
+The SVM with RBF kernel and the tuned Logistic Regression both reach the highest accuracy, 90% (54 of 60 test patients). The SVM is saved as the final model. Three features appear in all three top-five lists. They are `thalach` (maximum heart rate), `ca` (number of major vessels), and `oldpeak` (ST depression).
 
 ## Usage
 
